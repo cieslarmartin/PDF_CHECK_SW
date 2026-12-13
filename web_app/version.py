@@ -2,12 +2,12 @@
 # Jediné místo pro verzi webové aplikace. Formát: w{RR}.{MM}.{XXX}.
 # Při každé nasazené změně zvyšte XXX. Zobrazí se v patě webu a v Admin dashboardu.
 
-WEB_VERSION = "w26.09.100"
+WEB_VERSION = "w26.09.101"
 # Číselný build (zpětná kompatibilita)
-WEB_BUILD = 144
+WEB_BUILD = 145
 
 # Krátký popis novinek v tomto buildu (zobrazení v „O aplikaci“ a na landingu)
-BUILD_NOTES = "Číslo objednávky u licencí + Průvodce Adminem; soft limit PC a diagnostika z karty uživatele."
+BUILD_NOTES = "Poškozený podpis: razítko, které po přeuložení nekryje soubor, se hlásí jako neplatné."
 
 # Verze / build desktop agenta (zobrazení v sekci Ke stažení). Při vydání nového agenta ručně srovnat s desktop_agent/version.py.
 AGENT_BUILD_ID = "57"

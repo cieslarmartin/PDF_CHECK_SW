@@ -296,12 +296,159 @@ def _compute_orphan_document_timestamp(signatures):
     return bool(has_valid_doc_ts and not has_embedded_tsa)
 
 
+_INTEGRITY_WARNING = (
+    'Časové razítko nekryje tento soubor – podpis byl po razítkování změněn nebo přeuložen.'
+)
+_MESSAGE_DIGEST_OID = bytes.fromhex('06092a864886f70d010904')
+
+
 def _build_signature_warnings(signatures):
     """Sestaví seznam varování k podpisům/razítkům."""
     warnings = []
+    if any(s.get('integrity_ok') is False for s in signatures):
+        warnings.append(_INTEGRITY_WARNING)
     if _compute_orphan_document_timestamp(signatures):
         warnings.append('Časové razítko není vloženo do podpisu (razítko dokumentu je samostatně).')
     return warnings
+
+
+def _extract_message_digest(pkcs7):
+    """Vrátí otisk z podepsaného atributu messageDigest, nebo None."""
+    if not pkcs7:
+        return None
+    idx = 0
+    oid_len = len(_MESSAGE_DIGEST_OID)
+    while True:
+        i = pkcs7.find(_MESSAGE_DIGEST_OID, idx)
+        if i < 0:
+            return None
+        j = i + oid_len
+        if j + 4 <= len(pkcs7) and pkcs7[j] == 0x31:
+            set_len = pkcs7[j + 1]
+            inner = j + 2
+            if set_len < 128 and inner < len(pkcs7) and pkcs7[inner] == 0x04:
+                hlen = pkcs7[inner + 1]
+                start = inner + 2
+                if hlen in (20, 32, 48, 64) and start + hlen <= len(pkcs7):
+                    return pkcs7[start:start + hlen]
+        idx = i + 1
+
+
+def _hash_for_digest(data, digest):
+    n = len(digest)
+    if n == 32:
+        return hashlib.sha256(data).digest()
+    if n == 20:
+        return hashlib.sha1(data).digest()
+    if n == 48:
+        return hashlib.sha384(data).digest()
+    if n == 64:
+        return hashlib.sha512(data).digest()
+    return None
+
+
+def _contents_to_bytes(contents_obj):
+    if contents_obj is None:
+        return b''
+    raw = None
+    if hasattr(contents_obj, 'get_object'):
+        try:
+            raw = contents_obj.get_object()
+        except Exception:
+            raw = None
+    if raw is None and hasattr(contents_obj, 'original_bytes'):
+        raw = contents_obj.original_bytes
+    if isinstance(raw, (bytes, bytearray)):
+        return bytes(raw)
+    if isinstance(contents_obj, (bytes, bytearray)):
+        return bytes(contents_obj)
+    return b''
+
+
+def _iter_signature_values(reader):
+    """Slovníky /V ve stejném pořadí jako extract_signatures_via_reader."""
+    catalog = getattr(reader, 'trailer', None) and reader.trailer.get('/Root') or getattr(reader, 'root_object', None)
+    if catalog is None:
+        return []
+    catalog = _resolve_obj(catalog, reader)
+    if not catalog or '/AcroForm' not in catalog:
+        return []
+    acro = _resolve_obj(catalog['/AcroForm'], reader)
+    if not acro or '/Fields' not in acro:
+        return []
+    values = []
+    for f_ref in acro.get('/Fields') or []:
+        f = _resolve_obj(f_ref, reader)
+        if not f:
+            continue
+        ft = f.get('/FT')
+        if ft is not None and str(ft) != '/Sig':
+            continue
+        v = f.get('/V')
+        if v is None:
+            continue
+        v_dict = _resolve_obj(v, reader)
+        if not v_dict:
+            continue
+        values.append(v_dict)
+    return values
+
+
+def _mark_signature_not_covering(sig):
+    sig['integrity_ok'] = False
+    sig['timestamp_valid'] = False
+    sig['valid'] = False
+    sig['certificate_valid'] = False
+
+
+def _apply_signature_integrity(signatures, file_bytes, reader):
+    """Porovná otisk v podpisu s bajty podle /ByteRange.
+
+    Když otisk nejde přečíst, podpis se nemění. Když otisk nesedí, nebo poslední
+    podpis nekryje konec souboru, razítko ani platnost podpisu neplatí.
+    """
+    if not signatures or not file_bytes or reader is None:
+        return
+    try:
+        values = _iter_signature_values(reader)
+    except Exception:
+        return
+    if len(values) != len(signatures):
+        return
+    file_len = len(file_bytes)
+    last_sig_index = None
+    for i, sig in enumerate(signatures):
+        if sig.get('type') == 'SIGNATURE':
+            last_sig_index = i
+    for i, (sig, v_dict) in enumerate(zip(signatures, values)):
+        if sig.get('type') != 'SIGNATURE':
+            continue
+        try:
+            br = v_dict.get('/ByteRange')
+            if br is None:
+                continue
+            a, b, c, d = (int(x) for x in br)
+            end = c + d
+            if min(a, b, c, d) < 0 or a + b > c or end > file_len:
+                _mark_signature_not_covering(sig)
+                continue
+            pkcs = _contents_to_bytes(v_dict.get('/Contents'))
+            digest = _extract_message_digest(pkcs)
+            if not digest:
+                continue
+            signed = file_bytes[a:a + b] + file_bytes[c:c + d]
+            got = _hash_for_digest(signed, digest)
+            if got is None or got != digest:
+                _mark_signature_not_covering(sig)
+                continue
+            if i == last_sig_index:
+                tail = file_bytes[end:]
+                if tail and tail.strip(b' \t\r\n'):
+                    _mark_signature_not_covering(sig)
+                    continue
+            sig['integrity_ok'] = True
+        except Exception:
+            continue
 
 
 def _fill_sig_info_from_pkcs7(pkcs7, sig_info, m_date=None):
@@ -923,6 +1070,16 @@ def analyze_pdf_file(filepath):
                 analysis['issr_compatible'] = not docmdp_reader['locked']
             except Exception:
                 pass
+        try:
+            with open(filepath, 'rb') as bf:
+                whole = bf.read()
+            if reader is not None and analysis.get('signatures'):
+                _apply_signature_integrity(analysis['signatures'], whole, reader)
+                analysis['tsa'] = _file_level_tsa_status(analysis['signatures'])
+                analysis['orphan_document_timestamp'] = _compute_orphan_document_timestamp(analysis['signatures'])
+                analysis['warnings'] = _build_signature_warnings(analysis['signatures'])
+        except Exception:
+            pass
         pdf_format = {
             'is_pdf_a3': analysis['pdfaVersion'] == 3,
             'exact_version': f"PDF/A-{analysis['pdfaVersion']}" if analysis['pdfaVersion'] else "PDF (ne PDF/A)",
@@ -953,6 +1110,7 @@ def analyze_pdf_file(filepath):
                 'date': sig.get('date', '—'),
                 'tsa_issuer': tsa_issuer,
                 'tsa_qualified': tsa_qualified,
+                'integrity_ok': sig.get('integrity_ok'),
             })
         docmdp_level = analysis.get('docmdp_level')
         issr_compatible = analysis.get('issr_compatible', True)

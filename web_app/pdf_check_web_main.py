@@ -2333,6 +2333,7 @@ function getPdfaBadge(f) {
 // Podpis: zeleně autorizovaná osoba (ČKAIT), červeně podpis bez autor. / žádný podpis
 function getSigBadge(f) {
     if (f.sig === 'OK') return '<span class="badge badge-green">Autor. osoba</span>';
+    if (f.sig === 'DAMAGED') return '<span class="badge badge-red" title="Podpis byl po razítkování změněn nebo přeuložen">Poškozený podpis</span>';
     if (f.sig === 'PARTIAL') return '<span class="badge badge-red">Podpis (ne autor.)</span>';
     return '<span class="badge badge-red">Žádný podpis</span>';
 }
@@ -2370,6 +2371,7 @@ function formatAuthDisplay(sig) {
 }
 function getSigBadgeForSig(sig) {
     if (!sig) return '<span class="badge badge-gray">—</span>';
+    if (sig.integrity_ok === false) return '<span class="badge badge-red">Poškozený podpis</span>';
     if (sig.type === 'DOCUMENT_TIMESTAMP') return '<span class="badge badge-orange">Razítko dokumentu</span>';
     var signer = sig.signer || sig.name || '—';
     var ckait = formatAuthDisplay(sig);
@@ -2663,12 +2665,16 @@ async function loadAgentResults() {
                     const filePath = (folderPath && folderPath !== '.') ? (folderPath + '/' + r.file_name) : r.file_name;
 
                     const isCompatible = r.parsed_results?.results?.issr_compatible ?? r.results?.issr_compatible ?? r.parsed_results?.display?.issr_compatible ?? r.display?.issr_compatible ?? true;
+                    const damaged = signatures.some(s => s.integrity_ok === false);
+                    const warnList = parsed.results?.warnings || parsed.display?.warnings || [];
                     return {
                         name: r.file_name,
                         path: filePath,
                         pdfaVersion: pdfFormat.is_pdf_a3 ? 3 : (pdfFormat.exact_version?.includes('2') ? 2 : (pdfFormat.exact_version?.includes('1') ? 1 : null)),
                         pdfaStatus: pdfFormat.is_pdf_a3 ? 'OK' : 'FAIL',
-                        sig: signatures.length > 0 ? (signatures.every(s => s.valid !== false) ? 'OK' : 'PARTIAL') : 'FAIL',
+                        sig: damaged ? 'DAMAGED' : (signatures.length > 0 ? (signatures.every(s => s.valid !== false) ? 'OK' : 'PARTIAL') : 'FAIL'),
+                        warnings: warnList,
+                        orphan_document_timestamp: !!(parsed.results?.orphan_document_timestamp || parsed.display?.orphan_document_timestamp),
                         signer: signatures.map(s => s.name).filter(n => n && n !== '—').join(', ') || '—',
                         ckait: signatures.map(s => formatAuthDisplay(s)).filter(n => n && n !== '—').join(', ') || '—',
                         tsa: signatures.some(s => s.timestamp_valid) ? 'TSA' : (signatures.length > 0 ? 'LOCAL' : 'NONE'),
@@ -2683,6 +2689,7 @@ async function loadAgentResults() {
                             ckait_number: s.ckait_number || '—',
                             signature_type: s.signature_type || null,
                             tsa: s.timestamp_valid ? 'TSA' : 'LOCAL',
+                            integrity_ok: s.integrity_ok,
                             date: s.date || '—',
                             tsa_issuer: s.tsa_issuer || '—',
                             tsa_qualified: s.tsa_qualified === true
@@ -3953,7 +3960,10 @@ def _flatten_shared_result(wrapped, content, fallback_name='upload.pdf'):
         for s in signature_objs
         if (s.get('ckait_number') or s.get('ckait') or '—') != '—'
     ])) or '—'
-    if signature_objs:
+    damaged = any(s.get('integrity_ok') is False for s in signature_objs)
+    if damaged:
+        sig = 'DAMAGED'
+    elif signature_objs:
         sig = 'OK' if all(
             s.get('signer', '—') != '—' and (s.get('ckait_number') or s.get('ckait') or '—') != '—'
             for s in signature_objs
@@ -3993,6 +4003,7 @@ def _flatten_shared_result(wrapped, content, fallback_name='upload.pdf'):
             'tsa': 'TSA' if s.get('timestamp_valid') else ('LOCAL' if (s.get('date') or '—') != '—' else 'NONE'),
             'tsa_issuer': tsa_issuer,
             'timestamp_valid': s.get('timestamp_valid', False),
+            'integrity_ok': s.get('integrity_ok'),
             'certificate_valid': s.get('certificate_valid', False),
             'tsa_qualified': is_tsa_issuer_qualified(tsa_issuer) if tsa_issuer and tsa_issuer != '—' else False,
             'name': ('Časové razítko dokumentu (' + (tsa_issuer if tsa_issuer != '—' else '—') + ')') if sig_type == 'DOCUMENT_TIMESTAMP' else s.get('signer', '—')
