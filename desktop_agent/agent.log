@@ -7710,3 +7710,47 @@ NameError: name 'FS_11' is not defined. Did you mean: 'FS_12'?
 2026-08-21 15:29:32,167 - WARNING - parsing for Object Streams
 2026-08-21 15:29:36,405 - INFO - Odesílám 217 výsledků na server (jeden request)...
 2026-08-21 15:29:44,475 - INFO - Batch úspěšně odeslán: batch_20260821_132937_e41b7d98 - Uloženo 217 souborů
+2026-12-13 23:39:14,651 - INFO - PDF DokuCheck Agent spuštěn
+2026-12-13 23:39:14,651 - INFO - Spouštím GUI...
+2026-12-13 23:39:15,767 - INFO - Ověřuji licenci se serverem...
+2026-12-13 23:39:17,154 - INFO - Agent běží
+2026-12-13 23:39:37,290 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/01_E.2_Plna_moc_stavebnika_r02_podepsana_PDFA3.pdf
+2026-12-13 23:39:37,362 - INFO - Analýza dokončena: 01_E.2_Plna_moc_stavebnika_r02_podepsana_PDFA3.pdf
+2026-12-13 23:39:37,368 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/02_Priloha_situace_p.c.3184-9_site_sluzebnosti_r03.pdf
+2026-12-13 23:39:37,374 - INFO - Analýza dokončena: 02_Priloha_situace_p.c.3184-9_site_sluzebnosti_r03.pdf
+2026-12-13 23:39:37,374 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/03_C.3 Koordinační situační výkres_r09.pdf
+2026-12-13 23:39:37,446 - INFO - Analýza dokončena: 03_C.3 Koordinační situační výkres_r09.pdf
+2026-12-13 23:39:37,446 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/vyjadreni inbox/network_existence2_14.pdf
+2026-12-13 23:39:37,457 - INFO - Analýza dokončena: network_existence2_14.pdf
+2026-12-13 23:39:37,458 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/vyjadreni inbox/NE66031_26.pdf
+2026-12-13 23:39:37,469 - INFO - Analýza dokončena: NE66031_26.pdf
+2026-12-13 23:39:38,625 - INFO - Odesílám 5 výsledků na server (jeden request)...
+2026-12-13 23:39:39,642 - INFO - Batch úspěšně odeslán: batch_20261213_223940_87878ce5 - Uloženo 5 souborů
+2026-12-13 23:44:11,037 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/01_E.2_Plna_moc_stavebnika_r02_podepsana_PDFA3.pdf
+2026-12-13 23:44:11,040 - INFO - Analýza dokončena: 01_E.2_Plna_moc_stavebnika_r02_podepsana_PDFA3.pdf
+2026-12-13 23:44:11,044 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/02_Priloha_situace_p.c.3184-9_site_sluzebnosti_r03.pdf
+2026-12-13 23:44:11,047 - INFO - Analýza dokončena: 02_Priloha_situace_p.c.3184-9_site_sluzebnosti_r03.pdf
+2026-12-13 23:44:11,048 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/03_C.3 Koordinační situační výkres_r09.pdf
+2026-12-13 23:44:11,120 - INFO - Analýza dokončena: 03_C.3 Koordinační situační výkres_r09.pdf
+2026-12-13 23:44:11,121 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/04_C.4 Speciální situační výkres – přípojky, věcná břemena, ZOV_r05.pdf
+2026-12-13 23:44:11,189 - INFO - Analýza dokončena: 04_C.4 Speciální situační výkres – přípojky, věcná břemena, ZOV_r05.pdf
+2026-12-13 23:44:11,190 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/05_D.4.2 Situace vodovodní přípojky_r04_podepsano.pdf
+2026-12-13 23:44:11,310 - INFO - Analýza dokončena: 05_D.4.2 Situace vodovodní přípojky_r04_podepsano.pdf
+2026-12-13 23:44:11,310 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/06_D.4.4 Uložení potrubí, vodoměrná šachta, kladečské schéma_r02_podepsano.pdf
+2026-12-13 23:44:11,428 - INFO - Analýza dokončena: 06_D.4.4 Uložení potrubí, vodoměrná šachta, kladečské schéma_r02_podepsano.pdf
+2026-12-13 23:44:11,429 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/10_Zadosti/05_UMOb_Polanka_vlastnik_3184-9/1_zadost/Prilohy/07_D.6.2 Situace kanalizační přípojky a retence_r04_podepsano.pdf
+2026-12-13 23:44:11,551 - INFO - Analýza dokončena: 07_D.6.2 Situace kanalizační přípojky a retence_r04_podepsano.pdf
+2026-12-13 23:44:11,552 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/vyjadreni inbox/NE66031_26.pdf
+2026-12-13 23:44:11,564 - INFO - Analýza dokončena: NE66031_26.pdf
+2026-12-13 23:44:11,565 - INFO - Kontrola souboru: d:/Zakazky/26_02_Polanka/AI Projekt/12_Inzenyrska_cinnost/vyjadreni inbox/network_existence2_14.pdf
+2026-12-13 23:44:11,575 - INFO - Analýza dokončena: network_existence2_14.pdf
+2026-12-13 23:44:12,979 - INFO - Odesílám 9 výsledků na server (jeden request)...
+2026-12-13 23:44:14,504 - INFO - Batch úspěšně odeslán: batch_20261213_224415_e79bfef8 - Uloženo 9 souborů
+2026-12-13 23:45:02,375 - INFO - Kontrola souboru: C:/CURSOR_SOUBORY/Claude/PDF_CHECK_SW/chyba zakaznika z webu/Report kontroly podpisu BPP balicku (97).pdf
+2026-12-13 23:45:02,379 - INFO - Analýza dokončena: Report kontroly podpisu BPP balicku (97).pdf
+2026-12-13 23:45:02,383 - INFO - Kontrola souboru: C:/CURSOR_SOUBORY/Claude/PDF_CHECK_SW/chyba zakaznika z webu/RL1_DPZ_D.1.4.4_107-00_Silnoproude_elektroinstalace-Pudorys ELEKTROINSTALACE STRECHA.pdf
+2026-12-13 23:45:02,620 - INFO - Analýza dokončena: RL1_DPZ_D.1.4.4_107-00_Silnoproude_elektroinstalace-Pudorys ELEKTROINSTALACE STRECHA.pdf
+2026-12-13 23:45:02,621 - INFO - Kontrola souboru: C:/CURSOR_SOUBORY/Claude/PDF_CHECK_SW/chyba zakaznika z webu/RL1_DPZ_D.1.4.5_01_00_Technicka zprava.pdf
+2026-12-13 23:45:02,754 - INFO - Analýza dokončena: RL1_DPZ_D.1.4.5_01_00_Technicka zprava.pdf
+2026-12-13 23:45:04,143 - INFO - Odesílám 3 výsledků na server (jeden request)...
+2026-12-13 23:45:05,088 - INFO - Batch úspěšně odeslán: batch_20261213_224505_1c57fb81 - Uloženo 3 souborů
